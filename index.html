@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#06111f;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ padding:25px 15px;
+}
+h1{color:#54dcff;letter-spacing:8px}
+p{color:#a5c9dc}
+.orb{
+ width:155px;height:155px;border-radius:50%;
+ margin:45px auto;background:radial-gradient(#28c9ff,#07304d,#06111f);
+ border:3px solid #54dcff;
+ box-shadow:0 0 35px #00cfff;
+ display:grid;place-items:center;font-size:55px;
+}
+button{
+ padding:15px 20px;border:1px solid #54dcff;
+ background:#103c58;color:white;border-radius:12px;
+ margin:7px;font-size:16px;
+}
+input{
+ width:95%;padding:15px;border-radius:12px;
+ background:#10283b;color:white;border:1px solid #54dcff;
+ font-size:16px;margin-top:25px;
+}
+#reply{
+ margin:25px auto;padding:18px;
+ background:#10283b;border-radius:15px;
+ min-height:100px;max-width:550px;
+ line-height:1.6;
+}
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+<div class="orb">✧</div>
+<p id="status">JARVIS ONLINE</p>
+
+<button onclick="listen()">🎙 TALK TO JARVIS</button>
+<button onclick="stop()">STOP</button>
+
+<input id="question" placeholder="Ask me anything...">
+<button onclick="ask()">SEND</button>
+
+<div id="reply">Hello! नमस्ते। मैं JARVIS हूँ।</div>
+
+<script>
+const statusBox=document.getElementById("status");
+const reply=document.getElementById("reply");
+
+function speak(text){
+ reply.innerText=text;
+ let speech=new SpeechSynthesisUtterance(text);
+ speech.lang="hi-IN";
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+}
+
+function listen(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+  speak("कृपया Chrome browser में कोशिश करें।");
+  return;
+ }
+ let r=new Speech();
+ r.lang="hi-IN";
+ r.onstart=()=>statusBox.innerText="LISTENING...";
+ r.onend=()=>statusBox.innerText="JARVIS ONLINE";
+ r.onresult=e=>{
+ document.getElementById("question").value=
+ e.results[0][0].transcript;
+ ask();
+ };
+ r.onerror=()=>statusBox.innerText="MIC ERROR";
+ r.start();
+}
+
+function ask(){
+ let q=document.getElementById("question").value.toLowerCase();
+ if(!q)return;
+
+ if(q.includes("youtube")){
+ speak("YouTube खोल रहा हूँ");
+ window.open("https://youtube.com","_blank");
+ }
+ else if(q.includes("google")||q.includes("search")||q.includes("सर्च")){
+ speak("Google पर खोज रहा हूँ");
+ window.open("https://google.com/search?q="+encodeURIComponent(q),"_blank");
+ }
+ else if(q.includes("time")||q.includes("समय")){
+ speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));
+ }
+ else if(q.includes("hello")||q.includes("नमस्ते")){
+ speak("नमस्ते! बताइए आज मैं आपकी क्या मदद करूँ?");
+ }
+ else{
+ speak("मैंने आपका सवाल सुना है। मेरा AI Brain अभी कनेक्ट नहीं हुआ है।");
+ }
+}
+
+function stop(){
+ speechSynthesis.cancel();
+ statusBox.innerText="STOPPED";
+}
+</script>
+</body>
+</html>
+
+ 
