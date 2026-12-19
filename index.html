@@ -93,10 +93,16 @@ function listen() {
         statusBox.innerText = "JARVIS ONLINE";
     };
 
-    recognition.onresult = (e) => {
-        document.getElementById("question").value =
-            e.results[0][0].transcript;
-    };
+    
+recognition.onresult = (e) => {
+    const userText = e.results[0][0].transcript;
+
+    document.getElementById("question").value = userText;
+
+    statusBox.innerText = "JARVIS THINKING...";
+
+    ask();
+};
 
     recognition.onerror = () => {
         statusBox.innerText = "VOICE ERROR";
