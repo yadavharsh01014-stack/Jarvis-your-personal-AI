@@ -53,33 +53,57 @@ input{
 
 <div id="reply">Hello! नमस्ते। मैं JARVIS हूँ।</div>
 
-<script>
-const statusBox=document.getElementById("status");
-const reply=document.getElementById("reply");
 
-function speak(text){
- reply.innerText=text;
- let speech=new SpeechSynthesisUtterance(text);
- speech.lang="hi-IN";
- speechSynthesis.cancel();
- speechSynthesis.speak(speech);
+ 
+<script>
+const statusBox = document.getElementById("status");
+const reply = document.getElementById("reply");
+
+let chatHistory = [];
+let recognition = null;
+
+function speak(text) {
+    reply.innerText = text;
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "hi-IN";
+    speechSynthesis.speak(speech);
 }
 
-function listen(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){
-  speak("कृपया Chrome browser में कोशिश करें।");
-  return;
- }
- let r=new Speech();
- r.lang="hi-IN";
- r.onstart=()=>statusBox.innerText="LISTENING...";
- r.onend=()=>statusBox.innerText="JARVIS ONLINE";
- r.onresult=e=>{
- document.getElementById("question").value=
- e.results[0][0].transcript;
- 
-let chatHistory = [];
+function listen() {
+    const Speech = window.SpeechRecognition ||
+                   window.webkitSpeechRecognition;
+
+    if (!Speech) {
+        speak("Please use Google Chrome browser.");
+        return;
+    }
+
+    recognition = new Speech();
+    recognition.lang = "hi-IN";
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+        statusBox.innerText = "LISTENING...";
+    };
+
+    recognition.onend = () => {
+        statusBox.innerText = "JARVIS ONLINE";
+    };
+
+    recognition.onresult = (e) => {
+        document.getElementById("question").value =
+            e.results[0][0].transcript;
+    };
+
+    recognition.onerror = () => {
+        statusBox.innerText = "VOICE ERROR";
+    };
+
+    recognition.start();
+}
 
 async function ask() {
     const q = document.getElementById("question").value.trim();
@@ -107,7 +131,9 @@ async function ask() {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.error || "AI connection failed");
+            throw new Error(
+                data.error || "AI connection failed"
+            );
         }
 
         chatHistory.push(
@@ -126,14 +152,14 @@ async function ask() {
     }
 }
 
+function stop() {
+    if (recognition) {
+        recognition.abort();
+    }
 
-
-function stop(){
- speechSynthesis.cancel();
- statusBox.innerText="STOPPED";
+    speechSynthesis.cancel();
+    statusBox.innerText = "STOPPED";
 }
 </script>
 </body>
 </html>
-
- 
