@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -64,87 +63,58 @@ let recognition = null;
 
 function speak(text) {
     reply.innerText = text;
+
     speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "hi-IN";
-
-    speech.onend = () => {
-        if (voiceMode) {
-            startListening();
-        } else {
-            statusBox.innerText = "JARVIS ONLINE";
-        }
-    };
-
-    speech.onerror = () => {
-        if (voiceMode) startListening();
-    };
-
     speechSynthesis.speak(speech);
 }
 
-function startListening() {
-    if (!voiceMode || isListening || isThinking) return;
-
+function listen() {
     const Speech = window.SpeechRecognition ||
                    window.webkitSpeechRecognition;
 
     if (!Speech) {
-        statusBox.innerText = "VOICE NOT SUPPORTED";
-        voiceMode = false;
+        speak("Please use Google Chrome browser.");
         return;
     }
 
-    if (!recognition) {
-        recognition = new Speech();
-        recognition.lang = "hi-IN";
-        recognition.interimResults = false;
+    recognition = new Speech();
+    recognition.lang = "hi-IN";
+    recognition.interimResults = false;
 
-        recognition.onstart = () => {
-            isListening = true;
-            statusBox.innerText = "LISTENING...";
-        };
+    recognition.onstart = () => {
+        statusBox.innerText = "LISTENING...";
+    };
 
-        recognition.onresult = (e) => {
-            document.getElementById("question").value =
-                e.results[0][0].transcript;
-            ask();
-        };
-
-        recognition.onend = () => {
-            isListening = false;
-        };
-
-        recognition.onerror = () => {
-            isListening = false;
-            statusBox.innerText = "VOICE ERROR";
-        };
-    }
-
-    try {
-        recognition.start();
-    } catch (error) {
-        console.log(error);
-    }
-}
-
-function listen() {
-    voiceMode = true;
-    startListening();
-}
-
+    recognition.onend = () => {
+        statusBox.innerText = "JARVIS ONLINE";
+    };
 
     
+recognition.onresult = (e) => {
+    const userText = e.results[0][0].transcript;
 
-    
+    document.getElementById("question").value = userText;
+
+    statusBox.innerText = "JARVIS THINKING...";
+
+    ask();
+};
+
+    recognition.onerror = () => {
+        statusBox.innerText = "VOICE ERROR";
+    };
+
+    recognition.start();
+}
 
 async function ask() {
     const q = document.getElementById("question").value.trim();
 
     if (!q) return;
-if (isThinking) return;
-isThinking = true;
+
     statusBox.innerText = "JARVIS THINKING...";
     reply.innerText = "Please wait...";
 
@@ -185,31 +155,26 @@ if (!response.ok || !data.success) {
             { role: "user", text: q },
             { role: "model", text: data.reply }
         );
-isThinking = false;
+
         speak(data.reply);
 
         statusBox.innerText = "JARVIS ONLINE";
 
     } catch (error) {
-     isThinking = false;
         reply.innerText = "Connection Error: " + error.message;
         statusBox.innerText = "CONNECTION ERROR";
         console.error(error);
     }
 }
 
-
-
 function stop() {
-    voiceMode = false;
-    isListening = false;
-    isThinking = false;
-
     if (recognition) {
         recognition.abort();
-        recognition = null;
     }
 
     speechSynthesis.cancel();
     statusBox.innerText = "STOPPED";
 }
+</script>
+</body>
+</html>
