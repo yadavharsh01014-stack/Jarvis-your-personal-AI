@@ -78,34 +78,55 @@ function listen(){
  r.onresult=e=>{
  document.getElementById("question").value=
  e.results[0][0].transcript;
- ask();
- };
- r.onerror=()=>statusBox.innerText="MIC ERROR";
- r.start();
+ 
+let chatHistory = [];
+
+async function ask() {
+    const q = document.getElementById("question").value.trim();
+
+    if (!q) return;
+
+    statusBox.innerText = "JARVIS THINKING...";
+    reply.innerText = "Please wait...";
+
+    try {
+        const response = await fetch(
+            "https://jarvis-ai-brain.yadavharsh01014.workers.dev",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: q,
+                    history: chatHistory.slice(-10)
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "AI connection failed");
+        }
+
+        chatHistory.push(
+            { role: "user", text: q },
+            { role: "model", text: data.reply }
+        );
+
+        speak(data.reply);
+
+        statusBox.innerText = "JARVIS ONLINE";
+
+    } catch (error) {
+        reply.innerText = "Connection Error: " + error.message;
+        statusBox.innerText = "CONNECTION ERROR";
+        console.error(error);
+    }
 }
 
-function ask(){
- let q=document.getElementById("question").value.toLowerCase();
- if(!q)return;
 
- if(q.includes("youtube")){
- speak("YouTube खोल रहा हूँ");
- window.open("https://youtube.com","_blank");
- }
- else if(q.includes("google")||q.includes("search")||q.includes("सर्च")){
- speak("Google पर खोज रहा हूँ");
- window.open("https://google.com/search?q="+encodeURIComponent(q),"_blank");
- }
- else if(q.includes("time")||q.includes("समय")){
- speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));
- }
- else if(q.includes("hello")||q.includes("नमस्ते")){
- speak("नमस्ते! बताइए आज मैं आपकी क्या मदद करूँ?");
- }
- else{
- speak("मैंने आपका सवाल सुना है। मेरा AI Brain अभी कनेक्ट नहीं हुआ है।");
- }
-}
 
 function stop(){
  speechSynthesis.cancel();
